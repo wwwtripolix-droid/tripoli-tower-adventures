@@ -108,7 +108,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px
 /* التدوير من داخل اللعبة حين يمنع المتصفح قفل الاتجاه */
 html.rot{--t:env(safe-area-inset-right,0px);--l:env(safe-area-inset-top,0px);--r:env(safe-area-inset-bottom,0px);--b:env(safe-area-inset-left,0px)}html.rot body{position:fixed;left:0;top:0;transform-origin:0 0}html.rot *{touch-action:none!important}
 #phb{position:fixed;z-index:9;inset:auto 0 calc(20px + var(--b));display:grid;gap:9px;justify-items:center;pointer-events:none}#phb p{font-size:15px;text-shadow:0 1px 5px #000;animation:gone 4s 2s both}@keyframes gone{to{opacity:0}}#phb div{display:flex;gap:9px;pointer-events:auto}#phb .sq{font-size:26px;font-weight:700;opacity:.8}.one1{grid-template-columns:1fr}.cr{font-size:14px!important;color:var(--mute)!important}
-#own .pan{justify-items:center;text-align:center}#pin{display:flex;gap:8px;direction:ltr}#pin u{width:28px;height:38px;border-radius:9px;background:var(--ink);display:grid;place-items:center;font-size:24px;font-weight:800;line-height:1}#pin.bad{animation:bad .35s}@keyframes bad{25%,75%{transform:translateX(-9px)}50%{transform:translateX(9px)}}#kp{display:grid;grid-template-columns:repeat(3,84px);gap:9px;direction:ltr}#kp button{height:60px;border-radius:16px;background:var(--pan2);font-size:26px;font-weight:700}#kp button:active{background:var(--tq);color:var(--ink)}
+#pst{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:270px}#pst .cta{width:auto;min-width:0;margin:0}#psi{min-width:0;border:2px solid var(--pan2);border-radius:14px;background:var(--ink);color:#fff;font:600 16px Changa,sans-serif;text-align:center;padding:0 6px;user-select:text;-webkit-user-select:text;touch-action:auto!important}#psi:focus{outline:0;border-color:var(--tq)}#own .pan{justify-items:center;text-align:center}#pin{display:flex;gap:8px;direction:ltr}#pin u{width:28px;height:38px;border-radius:9px;background:var(--ink);display:grid;place-items:center;font-size:24px;font-weight:800;line-height:1}#pin.bad{animation:bad .35s}@keyframes bad{25%,75%{transform:translateX(-9px)}50%{transform:translateX(9px)}}#kp{display:grid;grid-template-columns:repeat(3,84px);gap:9px;direction:ltr}#kp button{height:60px;border-radius:16px;background:var(--pan2);font-size:26px;font-weight:700}#kp button:active{background:var(--tq);color:var(--ink)}
 #fade{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}#fade::before,#fade::after{content:"";position:absolute;inset:0 -40%;transform:translateX(140%) skewX(-14deg);background:var(--tq)}#fade::after{background:var(--ink)}#fade.on::before,#fade.on::after{transform:skewX(-14deg);transition:transform .3s cubic-bezier(.6,0,.3,1)}#fade.on::after{transition-delay:.05s}#fade:not(.on)::before,#fade:not(.on)::after{transform:translateX(-140%) skewX(-14deg);transition:transform .34s cubic-bezier(.6,0,.3,1)}#fade:not(.on)::before{transition-delay:.05s}
 @media (orientation:landscape){.sheet{place-items:stretch start}.pan{margin:0;width:min(56%,520px);align-content:safe center;padding-top:18px;padding-bottom:18px;border-radius:0 0 0 28px;height:100%}.big{font-size:60px}#sets{grid-template-columns:1fr 1fr}#setp .pan,#how .pan{width:min(80%,700px)}#side button{width:58px;height:58px}#side{gap:8px}.ges{grid-template-columns:repeat(3,1fr)}#es .stars .ic{width:42px;height:42px}#es .stars .ic:nth-child(2){width:52px;height:52px}#kp button{height:44px}}
 #shop{position:fixed;inset:0;z-index:6;pointer-events:none}#shop>div{pointer-events:auto;position:absolute;inset:auto 0 0;height:61%;border-radius:28px 28px 0 0;background:var(--pan);padding:16px calc(14px + var(--r)) calc(16px + var(--b)) calc(14px + var(--l));display:flex;flex-direction:column;gap:10px;animation:up .3s}
@@ -148,16 +148,16 @@ html.rot{--t:env(safe-area-inset-right,0px);--l:env(safe-area-inset-top,0px);--r
 <div class="np"><div class="eq" id="eq"><i></i><i></i><i></i><i></i></div><div class="nt2"><b id="mn"></b><small id="ms2"></small></div><input type="range" id="mp" min="0" max="1000" value="0" aria-label="موضع الأغنية"><div class="ctl"><button id="msh" aria-label="عشوائي"><svg class="ic " aria-hidden="true"><use href="#i-shf"/></svg></button><button id="mprv" aria-label="السابقة"><svg class="ic " aria-hidden="true"><use href="#i-prv"/></svg></button><button id="mpl" class="pp" aria-label="تشغيل أو إيقاف"></button><button id="mnx" aria-label="التالية"><svg class="ic " aria-hidden="true"><use href="#i-nxt"/></svg></button><button id="mrp" aria-label="كرر الأغنية"><svg class="ic " aria-hidden="true"><use href="#i-rep"/></svg></button></div></div>
 <label class="vl"><svg class="ic " aria-hidden="true"><use href="#i-note"/></svg><span>الموسيقى</span><input type="range" id="vm" min="0" max="100"><em id="vmn"></em></label><label class="vl"><svg class="ic " aria-hidden="true"><use href="#i-vol"/></svg><span>المؤثرات</span><input type="range" id="vs" min="0" max="100"><em id="vsn"></em></label>
 <div id="msrc"></div><label class="cta" id="madd"><svg class="ic " aria-hidden="true"><use href="#i-add"/></svg>أضف أغاني<input type="file" id="mf" multiple accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac"></label><p id="mh"></p><div class="mlh"><span id="mlt"></span><button id="mall"></button></div><div id="ml"></div></div></div>
-<div class="sheet" id="own" hidden style="z-index:14"><div class="pan"><h2 id="owt">رمز المالك</h2><div id="pin"></div><div id="kp"></div><button class="cta t" id="owx" style="width:240px">إغلاق</button></div></div>
+<div class="sheet" id="own" hidden style="z-index:14"><div class="pan"><h2 id="owt">رمز المالك</h2><div id="pin"></div><div id="pst"><button class="cta t" id="psb">لصق</button><input id="psi" type="text" inputmode="numeric" autocomplete="off" aria-label="ألصق الرمز هنا" placeholder="أو ألصقه هنا"></div><div id="kp"></div><button class="cta t" id="owx" style="width:240px">إغلاق</button></div></div>
 <div id="shop" hidden><div><div class="shd"><h2>عصائر هافانا</h2><span id="fr" hidden></span><div class="cash"><svg class="ic " aria-hidden="true"><use href="#i-coin"/></svg><i class="cn"></i></div></div><p id="sq"></p><div id="items"></div><button class="cta" id="shopx">نكمل المغامرة</button></div></div>
 <div id="fade"></div>
-<script src="three.min.js"></script>
-<script src="light.js"></script>
-<script src="world.js"></script>
-<script src="human.js"></script>
-<script src="rider.js"></script>
-<script src="sound.js"></script>
-<script src="fx.js"></script>
-<script src="game.js"></script>
+<script src="three.min.js?v=eb854986"></script>
+<script src="light.js?v=5c212b5b"></script>
+<script src="world.js?v=0ebaec97"></script>
+<script src="human.js?v=3886b63b"></script>
+<script src="rider.js?v=26527f48"></script>
+<script src="sound.js?v=b53cafde"></script>
+<script src="fx.js?v=2c461d60"></script>
+<script src="game.js?v=e57b1f5c"></script>
 </body>
 </html>
