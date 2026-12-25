@@ -143,6 +143,46 @@ const Rider = (() => {
       if (s.crash > 0 && s.hard) { /* سقطة قوية: دحرجة للأمام والمركبة تطير وترتد */ const q = 1 - s.crash, u = sm(.02, .4, q), a = u * PI * 2, hp = Math.sin(u * PI) * .2, back = 1 - sm(.8, .98, q), h = .5; const A = a + fall * 1.42, e2 = sm(.5, .95, u); man.rotation.x = A; man.position.set(0, mix((1 - Math.cos(A)) * h, .1 * fall, e2) + hp, mix(-Math.sin(A) * h, 0, e2) + (.3 * u + fall * .15) * back); const e = Math.exp(-q * 4.5); veh.position.set(.7 * sm(0, .3, q) * back, Math.abs(Math.sin(q * 13)) * e * .85 + .08 * back, 1.7 * sm(0, .45, q) * back); veh.rotation.set(PI * 4 * sm(0, .5, q), 1.3 * sm(0, .5, q) * back, 1.45 * sm(.2, .5, q) * back); }
       else if (s.crash > 0) { const q = 1 - s.crash, f = sm(0, .16, q) * (1 - sm(.9, 1, q)); man.rotation.x = fall * 1.42; man.position.set(0, fall * .1, f * .35 + fall * .15); veh.rotation.z = f * 1.45; veh.position.set(.55 * f, .08 * f, -.35 * f); }
     };
+    /* ---------- احتفالية الفوز: لكل راكب احتفاليته ----------
+       يترك المركبة، يجري خطوات، ثم يحتفل ووجهه للكاميرا. phi اتجاه الجري، len مسافته، on إشارات المؤثرات */
+    const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), PV = ['hip', 'f0', 'f1', 'h0', 'h1', 'e0', 'e1'];
+    R.party = (T, dt, { phi = 0, len = 0, turn = 0, on = () => {} } = {}) => {
+      const run = len > .4 ? len / 3.5 : 0, a = T - run, q = R.pt || (R.pt = { did: {}, y: man.position.y }), ev = (t, n) => { if (a >= t && !q.did[n]) { q.did[n] = 1; on(n.split(':')[0]); } };
+      const E = sm(0, 1, run ? cl(T / run) : 1), dist = len * (run ? cl(T / run) : 0); let x = 0, y = 0, z = dist, ry = phi, rx = 0, slide = 0;
+      /* المركبة تقف مكانها مائلة على حاملها */
+      veh.position.set(len ? 0 : 1.05 * sm(0, .35, T), 0, len ? 0 : -.35 * sm(0, .35, T)); veh.rotation.set(0, 0, (type === 'bike' ? .16 : type === 'vespa' ? .1 : 0) * sm(0, .5, T)); tilt.rotation.set(0, 0, 0); tilt.position.set(0, 0, 0); if (type === 'scooter') { veh.rotation.z = 1.38 * sm(.05, .5, T) ** 2; v.root.children[0].rotation.y = 0; } if (v.steer) v.steer.rotation.y *= 1 - Math.min(1, dt * 6);
+      if (run && a < 0) { hu.play('run', dt, 1.22); q.p = null; y = .13 * (1 - sm(0, .22, T)); }
+      else {
+        const t = a, br = Math.sin(T * 5) * .006; let P = { hip: [0, .92 + br, 0], f0: [-.13, .09, 0], f1: [.13, .09, 0], h0: [-.25, .93, .06], h1: [.25, .93, .06], e0: [-.5, -.3, -.8], e1: [.5, -.3, -.8], lean: .04, nod: 0, fist: 0, tz: 0, yaw: 0, pit: 0 }, rate = 15;
+        /* لفّة خفيفة نحو الكاميرا لمن لا يدور في الهواء */
+        const face = s0 => { const u = cl((t - s0) / .42); ry = phi + (PI + turn) * sm(0, 1, u); y = Math.sin(u * PI) * .12; };
+        if (who === 'bari') { /* جري، قفزة عالية بنصف دورة، وهبوط بساقين مفتوحتين وذراعين إلى الأسفل */
+          const j0 = .2, j1 = .92, u = cl((t - j0) / (j1 - j0)); ev(.12, 'jump'); ev(j1, 'land'); ev(j1 + .5, 'roar'); y = 4 * u * (1 - u) * .74; ry = phi + (PI + turn) * sm(.1, .92, u);
+          if (t < j0) Object.assign(P, { hip: [0, .76, -.05], f0: [-.14, .09, -.1], f1: [.14, .09, .16], h0: [-.34, .86, -.36], h1: [.34, .86, -.36], lean: .42 });
+          else if (t < j1) { const s1 = sm(0, .45, u), s2 = sm(.62, 1, u), k = 1 - s2; rate = 20; Object.assign(P, { hip: [0, .94, 0], f0: [-.1 - .22 * s2, .16 * k + .09, -.12 * k], f1: [.1 + .22 * s2, .22 * k + .09, .05 * k], h0: [-.3 - .16 * s1, .95 + .82 * s1 * k + .1 * s2, .12], h1: [.3 + .16 * s1, .95 + .82 * s1 * k + .1 * s2, .12], e0: [-1, 0, -.3], e1: [1, 0, -.3], lean: -.05, nod: -.2, fist: .3 }); }
+          else { const w = t - j1, sq = Math.exp(-w * 7) * .17, sh = Math.exp(-w * 1.1) * Math.sin(w * 34) * .012; rate = 26; Object.assign(P, { hip: [sh, .845 - sq + br, 0], f0: [-.36, .09, .02], f1: [.36, .09, .02], h0: [-.5, .8 + sh, -.16], h1: [.5, .8 + sh, -.16], e0: [-.6, .1, -.9], e1: [.6, .1, -.9], lean: -.12, nod: -.26 + sh * 2, fist: .02, fy: .42 }); }
+        } else if (who === 'nouri') { /* شقلبة خلفية ثم يرفع ذراعيه ثم انحناءة شكر */
+          face(0); const j0 = .72, j1 = 1.46, u = cl((t - j0) / (j1 - j0)); ev(j0, 'jump'); ev(j1, 'land'); ev(2.1, 'roar');
+          if (t > .45 && t < j0) Object.assign(P, { hip: [0, .74, -.08], h0: [-.28, .8, -.4], h1: [.28, .8, -.4], lean: .4 });
+          else if (t >= j0 && t < j1) { const A = -2 * PI * sm(.06, .94, u), c = .92; y = 4 * u * (1 - u) * .85 + c - Math.cos(A) * c; z = dist + Math.sin(A) * c * Math.cos(PI); rx = A; const tk = Math.sin(u * PI); rate = 22; Object.assign(P, { hip: [0, .92, 0], f0: [-.12, .09 + .42 * tk, .24 * tk], f1: [.12, .09 + .42 * tk, .24 * tk], h0: [-.24, .95 + .35 * (1 - tk), .32], h1: [.24, .95 + .35 * (1 - tk), .32], lean: .3 * tk }); }
+          else if (t >= j1 && t < 3) { const w = t - j1, sq = Math.exp(-w * 7) * .2; Object.assign(P, { hip: [0, .9 - sq + br, 0], f0: [-.2, .09, 0], f1: [.2, .09, 0], h0: [-.46, 1.86, .06], h1: [.46, 1.86, .06], e0: [-1, -.1, -.2], e1: [1, -.1, -.2], lean: -.06, nod: -.12, fist: .1 }); }
+          else if (t >= 3) { const b = sm(3, 3.35, t) * (1 - sm(4, 4.4, t)); Object.assign(P, { hip: [0, .92, -.12 * b], lean: .04 + .85 * b, nod: .25 * b, h0: [-.02 - .2 * (1 - b), .95 + .27 * (1 - b) * 0 + .12 * b, .1 + .34 * b], h1: [.34, .92 + .12 * b, -.12 * b + .04], fist: .05 }); }
+        } else if (who === 'siraj') { /* يفتح ذراعيه كالطائرة ثم يشير إلى السماء */
+          face(0); ev(.5, 'land'); ev(2.55, 'roar'); const s = Math.sin((t - .4) * 3.6), g = sm(.35, .7, t) * (1 - sm(2.4, 2.6, t)), up = sm(2.45, 2.75, t);
+          Object.assign(P, { hip: [s * .1 * g, .9 - .035 * Math.abs(s) * g + br, 0], f0: [-.2, .09, 0], f1: [.2, .09, 0], tz: -s * .24 * g, h0: [-.25 - .5 * g - .1 * up, .93 + (.5 - s * .22) * g + .98 * up, .06], h1: [.25 + .5 * g + .1 * up, .93 + (.5 + s * .22) * g + .98 * up, .06], e0: [-.5, -.6, -.4], e1: [.5, -.6, -.4], nod: -.34 * up, lean: .04 - .08 * up, fist: .08 });
+        } else if (who === 'hamouda') { /* يستعرض ذراعيه ثم يده على قلبه */
+          face(0); ev(.5, 'land'); ev(1.1, 'roar'); const g = sm(.4, .75, t) * (1 - sm(2.7, 2.95, t)), pu = Math.abs(Math.sin((t - .6) * 3.4)) * g, he = sm(2.75, 3.1, t);
+          Object.assign(P, { hip: [0, .885 - .03 * pu + br, 0], f0: [-.24, .09, 0], f1: [.24, .09, .02], h0: [-.25 - .1 * g + .2 * he, .93 + (.72 - .03 * pu) * g + .37 * he, .06 + .02 * g + .2 * he], h1: [.25 + .1 * g, .93 + (.72 - .03 * pu) * g, .06 + .02 * g], e0: [-.5 - .9 * g, -.3 + .22 * g, -.8 * (1 - g) - .3 * he], e1: [.5 + .9 * g, -.3 + .22 * g, -.8 * (1 - g)], lean: -.03 - .05 * g + .12 * he, nod: .02 + .16 * he, fist: 1.05 * g + .05 });
+        } else { /* أنس: قفزات وقبضات فرح ثم ذراعان مرفوعتان */
+          face(0); ev(.5, 'land'); ev(2.3, 'roar'); const c = (t - .45) / .52, on1 = c > 0 && c < 3.4, u = c - Math.floor(c), k = on1 ? Math.sin(u * PI) : 0, sd = Math.floor(c) % 2, up = sm(2.25, 2.5, t); if (on1) y = k * .16; const hi = [sd ? 0 : 1, sd ? 1 : 0].map(w => on1 ? w * k : 0);
+          Object.assign(P, { hip: [0, .91 - (on1 ? (1 - k) * .07 : 0) + br, 0], f0: [-.16, .09 + .1 * hi[1], -.06 * hi[1]], f1: [.16, .09 + .1 * hi[0], -.06 * hi[0]], h0: [-.27 - .14 * up, 1.06 + .72 * hi[0] + .76 * up, .24 - .1 * hi[0] - .18 * up], h1: [.27 + .14 * up, 1.06 + .72 * hi[1] + .76 * up, .24 - .1 * hi[1] - .18 * up], e0: [-.6, -.6, -.4], e1: [.6, -.6, -.4], lean: .06 - .1 * up, nod: -.05 - .16 * up, fist: 1.05 });
+        }
+        const w = 1 - Math.exp(-dt * rate), p = q.p || (q.p = { hip: V(0, .92, 0), f0: V(-.13, .09, .1), f1: V(.13, .09, -.1), h0: V(-.28, 1.05, .2), h1: V(.28, 1, -.1), e0: V(-.5, -.3, -.8), e1: V(.5, -.3, -.8), lean: .15, nod: 0, fist: .2, tz: 0 }); for (const n of PV) p[n].lerp(V(...P[n]), w); for (const n of ['lean', 'nod', 'fist', 'tz']) p[n] += (P[n] - p[n]) * w;
+        hu.ride({ hip: p.hip.clone(), lean: p.lean, yaw: 0, twist: 0, look: 0, nod: p.nod, roll: 0, tz: p.tz, feet: [p.f0.clone(), p.f1.clone()], footYaw: [-.12 - (P.fy || 0), .12 + (P.fy || 0)], footPitch: [0, 0], pole: V(0, 0, 1), poles: [V(-.16 - (P.fy || 0), 0, 1), V(.16 + (P.fy || 0), 0, 1)], hands: [p.h0.clone(), p.h1.clone()], apole: V(0, -.5, -1), apoles: [p.e0, p.e1], grip: false, fist: p.fist, breath: br }, dt);
+        ev(who === 'nouri' ? 4.6 : 4, 'end');
+      }
+      man.rotation.set(rx, ry, 0, 'YXZ'); const s = Math.sin(phi), c = Math.cos(phi); man.position.set(z * s, y, z * c); return man.position;
+    };
     return R;
   }
 

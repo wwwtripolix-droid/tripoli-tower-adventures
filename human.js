@@ -62,7 +62,7 @@ const Human = (() => {
         else if (b === L.ha) { if (o.grip) setM(b, basis(o.gdir || V(0, -.25, 1), o.gpalm || V(0, -1, -.25)).multiply(L.bh).multiply(b.rq), 1); else { b.quaternion.slerp(b.r0, kA); fk(b); } }
         else { b.quaternion.copy(b.r0); }
       }
-      const cu = o.grip ? 1.12 : .34; for (const s in limb) for (const f of limb[s].fing) f.b.quaternion.copy(f.b.r0).multiply(inv.setFromAxisAngle(f.ax, cu * f.k));
+      const cu = o.grip ? 1.12 : o.fist === undefined ? .34 : .16 + o.fist; for (const s in limb) for (const f of limb[s].fing) f.b.quaternion.copy(f.b.r0).multiply(inv.setFromAxisAngle(f.ax, cu * f.k));
     };
     /* تسجيلات الحركة مع مزج بين حركتين */
     const qa = Q(), qb = Q(), cur = { a: null, ta: 0, b: null, tb: 0, w: 1 };
